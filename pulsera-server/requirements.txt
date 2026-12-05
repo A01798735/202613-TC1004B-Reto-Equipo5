@@ -1,0 +1,9 @@
+fastapi>=0.110
+uvicorn>=0.29
+openai>=1.40
+requests>=2.31
+python-dotenv>=1.0
+tzdata>=2024.1
+httpx[http2]>=0.27
+pyjwt[crypto]>=2.8
+paho-mqtt>=2.1

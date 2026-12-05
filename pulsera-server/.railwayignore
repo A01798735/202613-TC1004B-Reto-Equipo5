@@ -1,0 +1,11 @@
+.env
+venv/
+__pycache__/
+*.db
+recordings/
+_to_delete/
+*.command
+railway_comun.sh
+railway_log.txt
+*_respaldo*
+*.p8

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Notificaciones push (APNs). Xcode lo cambia a "production" al exportar para TestFlight/App Store. -->
+	<key>aps-environment</key>
+	<string>development</string>
+	<!-- Avisos urgentes (caidas): se muestran aunque haya un modo de concentracion -->
+	<key>com.apple.developer.usernotifications.time-sensitive</key>
+	<true/>
+	<!-- Comparte los pendientes con el widget -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.mx.tec.equipo5.pulseraApp</string>
+	</array>
+	<!-- Bloqueo de redes (Tiempo en pantalla). En desarrollo funciona con la cuenta de pago;
+	     para App Store/TestFlight hay que pedirle a Apple "Family Controls (Distribution)". -->
+	<key>com.apple.developer.family-controls</key>
+	<true/>
+	<!-- Leer el chip NFC que activa el bloqueo -->
+	<key>com.apple.developer.nfc.readersession.formats</key>
+	<array>
+		<string>TAG</string>
+	</array>
+</dict>
+</plist>

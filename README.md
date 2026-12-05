@@ -32,3 +32,42 @@ En el último commit se integró una prueba de persistencia de datos con MySQL y
 - Se verificó el flujo de conexión mediante pruebas de WiFi, HTTP y comunicación con la base de datos.
 
 [Ver último commit](https://github.com/A01798735/202613-TC1004B-Reto-Equipo5/commit/c686ca410336c4e280a273d9e1ff28b1793347ab)
+
+## Avance 4: Pulsera final, MQTT, servidor, app y dashboard
+
+Versión final del sistema completo. Cada parte vive en su propia carpeta:
+
+| Carpeta | Contenido |
+|---|---|
+| `14_pulsera_final/` | Firmware final de la pulsera (XIAO ESP32-C6, Arduino) |
+| `pulsera-server/` | Servidor en FastAPI (Python) con SQLite, desplegado en Railway |
+| `pulsera_app/` | App de iPhone en Flutter |
+| `grafana/` | Dashboard HMI para Grafana Cloud (plugin Infinity) e instrucciones en `LEEME.md` |
+| `case/` | Modelos STL del case final (v8) para imprimir en 3D |
+
+### Pulsera (`14_pulsera_final/`)
+
+- **Sensores:** MAX30102 (ritmo cardíaco y SpO₂), NTC de 10k (temperatura de piel), ADXL345 (movimiento, pasos y caídas), INMP441 (micrófono) y divisor para medir la batería.
+- **MQTT:** cada 5 s publica en `reto2026/eq05/data` (broker.hivemq.com:1883, QoS 1) un JSON con `device_id, ts, spo2, hr, temp_c, mov_mg, bat_pct, contacto, alarm, alarm_reasons` y `steps`. Las lecturas inválidas van como `null` y `ts` se obtiene por NTP. En `reto2026/eq05/status` publica `online` (retenido) y el Last Will es `offline`.
+- **Asistente de voz:** al mantener el botón graba audio y lo manda al servidor, que lo transcribe y responde con IA.
+- **Detección de caídas:** caída libre + golpe + quietud; vibra 15 s y, si no se cancela con el botón, manda una alerta.
+- **Bluetooth (BLE HID):** doble toque en la cara = pausa/reanuda la música, giro de muñeca = siguiente canción, 2 clics en el botón = abre Siri.
+- **Ahorro de energía:** 3 clics = deep sleep; 1 clic la despierta. Se apaga sola con batería baja.
+- Para compilar: copiar `secretos.h.ejemplo` como `secretos.h` y llenar el WiFi y el token. En el Arduino IDE usar *Partition Scheme* = "Huge APP (3MB No OTA/1MB SPIFFS)".
+
+### Servidor (`pulsera-server/`)
+
+- Se suscribe al tema MQTT y guarda cada lectura en la tabla `vitals`.
+- Genera **alarmas** cuando un signo sale de rango 3 lecturas seguidas (SpO₂ < 95 %, pulso < 60 o > 100 lpm, temperatura < 36.1 o > 37.2 °C, batería < 20 %) y avisa por ntfy y notificaciones push.
+- Endpoints principales: `/status`, `/history`, `/alarms`, `/alerts`, `/steps`, `/audio` (voz → Whisper → respuesta de IA) y `/query` (consultas SQL de solo lectura para Grafana).
+- Las variables (token, claves) se configuran en un `.env` a partir de `.env.example`; el `.env` no se sube al repositorio.
+
+### App de iPhone (`pulsera_app/`)
+
+- Pestañas Hoy (signos vitales, pasos y aviso de alarmas), Pendientes, Tendencias (gráficas por periodo), Alertas y Asistente.
+- Notificaciones push, widget de pendientes para la pantalla de inicio y bloqueo de redes sociales con un chip NFC.
+- Para compilar: copiar `lib/secretos.dart.ejemplo` como `lib/secretos.dart`.
+
+### Dashboard (`grafana/`)
+
+- `dashboard_pulsera.json` se importa en Grafana Cloud. Muestra indicadores de SpO₂, pulso, temperatura, movimiento y batería, gráficas históricas, pasos por día y la tabla de alarmas, leyendo el servidor con el plugin Infinity.

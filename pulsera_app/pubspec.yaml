@@ -1,0 +1,25 @@
+name: pulsera_app
+description: App de iPhone para ver los datos de la Pulsera IA (Equipo 5, TC1004B).
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.1
+  shared_preferences: ^2.2.3
+  fl_chart: ^0.69.0
+  flutter_local_notifications: ^23.0.4
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
